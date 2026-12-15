@@ -1,0 +1,16 @@
+---
+import Icon from "./Icon.astro";
+---
+
+<form action="/finds/" role="search">
+  <Icon name="Search" />
+  <input
+    aria-label="Search finds by name, keyword or product ID"
+    placeholder="Search finds or enter a product ID"
+    type="search"
+    name="q"
+  />
+  <button aria-label="Search">
+    <Icon name="ArrowRight" size={25} />
+  </button>
+</form>

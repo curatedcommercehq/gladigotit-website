@@ -1,0 +1,57 @@
+---
+import {
+  Heart,
+  Copy,
+  Link,
+  Search,
+  ArrowRight,
+  Menu,
+  Sparkles,
+  House,
+  CookingPot,
+  Boxes,
+  SprayCan,
+  Headphones,
+  Sun,
+  Plane,
+  PawPrint,
+  Hash,
+  ChevronDown,
+} from "lucide";
+const icons = {
+  Heart,
+  Copy,
+  Link,
+  Search,
+  ArrowRight,
+  Menu,
+  Sparkles,
+  home: House,
+  kitchen: CookingPot,
+  organization: Boxes,
+  cleaning: SprayCan,
+  technology: Headphones,
+  lifestyle: Sun,
+  travel: Plane,
+  pets: PawPrint,
+  Hash,
+  ChevronDown,
+};
+const { name, size = 22 } = Astro.props;
+---
+
+<svg
+  aria-hidden="true"
+  width={size}
+  height={size}
+  viewBox="0 0 24 24"
+  fill="none"
+  stroke="currentColor"
+  stroke-width="1.8"
+  stroke-linecap="round"
+  stroke-linejoin="round"
+>
+  {(icons[name as keyof typeof icons] || Boxes).map(([Tag, attrs]) => (
+    <Tag {...attrs} />
+  ))}
+</svg>

@@ -1,0 +1,80 @@
+---
+import { label, demo, type Product } from "./catalog";
+import Icon from "./Icon.astro";
+import Shopping from "./Shopping.astro";
+interface Props {
+  p: Product;
+}
+const { p } = Astro.props;
+const preview = demo && !p.CA && !p.US;
+---
+
+<article class="detail">
+  <figure>
+    <img src={p.image} alt={p.alt} />
+    {preview && (
+      <figcaption>Development fixture · Illustrative image</figcaption>
+    )}
+  </figure>
+  <div>
+    <div class="links">
+      <a href={"/category/" + p.category + "/"}>{label(p.category)}</a>
+      <button class="copy-id" data-copy={p.id}>
+        {p.id} <Icon name="Copy" size={15} />
+      </button>
+    </div>
+    <h1>{p.name}</h1>
+    <p class="lead">{p.short}</p>
+    <Shopping p={p} />
+    <div class="links tools">
+      <button aria-pressed="false" data-save={p.id}>
+        <Icon name="Heart" /> <span>Save find</span>
+      </button>
+      <button data-copy="link">
+        <Icon name="Link" size={18} />
+        Copy link
+      </button>
+    </div>
+    <h2>What it helps with</h2>
+    <p>
+      {p.problem} {p.description}
+    </p>
+    {(
+      [
+        ["Benefits", p.benefits],
+        ["Limitations", p.limitations],
+      ] as const
+    ).map(([h, items]) => (
+      <>
+        <h2>{h}</h2>
+        <ul>
+          {items.map((t) => (
+            <li>{t}</li>
+          ))}
+        </ul>
+      </>
+    ))}
+    <p>
+      <b>Best for</b> · {p.suitable}
+    </p>
+    <p>
+      <b>Less suitable for</b> · {p.unsuitable}
+    </p>
+    {p.specifications && (
+      <>
+        <h2>Specifications</h2>
+        <ul>
+          {Object.entries(p.specifications).map(([key, value]) => (
+            <li>
+              {key} · {value}
+            </li>
+          ))}
+        </ul>
+      </>
+    )}
+    <p>
+      {preview ? "Sample verification date" : "Last verified"} ·{" "}
+      <time datetime={p.verified}>{p.verified}</time>
+    </p>
+  </div>
+</article>

@@ -1,0 +1,55 @@
+---
+import type { Product } from "./catalog";
+import { demo } from "./catalog";
+import { disclosure } from "./affiliate";
+interface Props {
+  p: Product;
+}
+const { p } = Astro.props;
+const preview = demo && !p.CA && !p.US;
+const markets = (["CA", "US"] as const).filter((m) => preview || p[m]);
+---
+
+{markets.length > 0 && (
+  <>
+    <div class="market">
+      {markets.length > 1 && (
+        <label>
+          Shop in{" "}
+          <select id="market">
+            <option value="CA">Canada</option>
+            <option value="US">United States</option>
+          </select>
+        </label>
+      )}
+      {preview && <span>Preview only · No live links</span>}
+    </div>
+    <div class="purchase">
+      {markets.map((m) => {
+        const text = "View on Amazon " + (m === "CA" ? "Canada" : "US");
+        const listing = p[m];
+        return listing ? (
+          <a
+            class="buy"
+            href={listing.url}
+            data-shop={m}
+            data-id={p.id}
+            data-group={p.category}
+            data-campaigns={JSON.stringify(
+              m === "US" ? p.US?.campaigns || {} : {},
+            )}
+            target="_blank"
+            rel="sponsored nofollow noopener noreferrer"
+          >
+            {text}
+          </a>
+        ) : (
+          <button class="buy" data-preview={m} disabled>
+            {text}
+          </button>
+        );
+      })}
+      <a href="/disclosure/">{disclosure}</a>
+    </div>
+  </>
+)}

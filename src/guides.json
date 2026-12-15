@@ -1,0 +1,89 @@
+[
+  {
+    "slug": "drawer-organizers",
+    "title": "How to measure for drawer organizers",
+    "topic": "Organization",
+    "alt": "Bamboo trays inside a kitchen drawer",
+    "description": "Check the space you can actually use before choosing a tray.",
+    "sections": [
+      [
+        "Measure inside the drawer",
+        "Measure the width at the front and back, then the depth on both sides. Use the smaller measurement in each direction. Look for screw heads and sloping sides that reduce the flat area at the bottom."
+      ],
+      [
+        "Check the opening",
+        "Pull the drawer out as far as it normally goes. A deep tray can fit inside and still leave the back compartments hard to reach. Mark that hidden strip on a paper outline of the drawer. Measure the vertical clearance under the cabinet frame with room for utensils to sit above the tray."
+      ],
+      [
+        "Try the layout on paper",
+        "Cut paper rectangles to match the outside dimensions of each bin. Lay them in the drawer with the longest utensils on top. Compare those utensils with the inside lengths of the compartments before ordering. Include the height of any handles that stick up."
+      ]
+    ],
+    "image": "/guide0.webp",
+    "published": "2026-12-15",
+    "updated": "2026-12-15",
+    "author": "Glad I Got It",
+    "type": "Buying guide",
+    "status": "published",
+    "related": [],
+    "links": []
+  },
+  {
+    "slug": "packing-cubes",
+    "title": "Choosing packing cubes that fit your suitcase",
+    "topic": "Travel",
+    "alt": "Packing cubes in an open suitcase",
+    "description": "Plan around wheels, handles and the way you unpack.",
+    "sections": [
+      [
+        "Start with the empty case",
+        "Measure each half separately, including the depth below the zipper. Measure the base at its narrowest point. Trace the footprint on paper and shade in the wheel housings. Check whether the handle rails leave a channel for smaller items."
+      ],
+      [
+        "Pack a sample stack",
+        "Fold the clothes for one day and measure the stack. Compare its height with the filled depth of a cube. Leave room for seams and bulky waistbands, especially if the lid also holds shoes."
+      ],
+      [
+        "Choose a packing routine",
+        "For short stops, group clothes by day so you only open one cube. For a longer stay, separate tops and bottoms so you can move each group straight into a drawer. Buy only the sizes that fit that plan."
+      ]
+    ],
+    "image": "/guide1.webp",
+    "published": "2026-12-15",
+    "updated": "2026-12-15",
+    "author": "Glad I Got It",
+    "type": "Buying guide",
+    "status": "published",
+    "related": [],
+    "links": []
+  },
+  {
+    "slug": "usb-c-cables",
+    "title": "What to check before buying a USB-C cable",
+    "topic": "Technology",
+    "alt": "Charging cables near a laptop",
+    "description": "Match a cable to the job you need it to do.",
+    "sections": [
+      [
+        "Write down both ends",
+        "Check the ports on the charger and the device. A rectangular USB-A socket needs a different connector from the smaller, oval USB-C port. Check the clearance around a thick phone case too. Measure the route to your outlet, including any bends around furniture."
+      ],
+      [
+        "Separate charging from data",
+        "Look up the power requirements in the device manual. Compare them with the charger output and the cable’s stated power rating. For fast charging, confirm that the charger and device support the same charging protocol. For backups, check the listed data transfer speed separately. A wattage figure alone cannot tell you how quickly files will copy."
+      ],
+      [
+        "Check display support",
+        "For a monitor, confirm that the computer port, cable and display all support the video connection and resolution you plan to use. If the listing only mentions charging, look for an explicit video specification before buying."
+      ]
+    ],
+    "image": "/guide2.webp",
+    "published": "2026-12-15",
+    "updated": "2026-12-15",
+    "author": "Glad I Got It",
+    "type": "Buying guide",
+    "status": "published",
+    "related": [],
+    "links": []
+  }
+]

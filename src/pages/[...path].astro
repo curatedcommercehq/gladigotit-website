@@ -1,0 +1,331 @@
+---
+import Product from "../Product.astro";
+import home from "../home.json";
+import Info from "../Info.astro";
+import Layout from "../Layout.astro";
+import Search from "../Search.astro";
+import Cards from "../Cards.astro";
+import Icon from "../Icon.astro";
+import {
+  paths,
+  pages,
+  guides,
+  products,
+  active,
+  latest,
+  readingTime,
+} from "../catalog";
+import { disclosure } from "../affiliate";
+export function getStaticPaths() {
+  return paths.map((path) => ({ params: { path: path || undefined } }));
+}
+const path = Astro.params.path || "";
+const p = products.find((p) => path === "finds/" + p.slug);
+const g = guides.find((g) => path === "guides/" + g.slug);
+const cat = active.find(([k]) => path === "category/" + k);
+const title =
+  p?.name ||
+  g?.title ||
+  (cat ? cat[1] + " Finds" : pages[path as keyof typeof pages]);
+const description =
+  p?.short ||
+  g?.description ||
+  (path ? title + " at Glad I Got It. " : "") +
+    "Discover practical everyday finds and shopping advice for Canada and the US.";
+const featured = products.filter((p) => p.featured).slice(0, 3);
+const recent = latest
+  .filter((x) => !featured.includes(x))
+  .slice(0, home.recentLimit);
+const matches = (a: (typeof guides)[number], x: (typeof products)[number]) =>
+  a.related.includes(x.id) || a.topic.toLowerCase() === x.category;
+const moreGuides = guides
+  .filter((a) => (p ? matches(a, p) : g && a !== g))
+  .slice(0, 3);
+const related = products
+  .filter((x) =>
+    p ? x !== p && p.category === x.category : g && matches(g, x),
+  )
+  .slice(0, 3);
+const schema = g
+  ? {
+      "@type": "Article",
+      headline: title,
+      datePublished: g.published,
+      dateModified: g.updated,
+      author: { "@type": "Organization", name: g.author },
+      image: new URL(g.image, Astro.site || Astro.url),
+    }
+  : p
+    ? {
+        "@type": "Product",
+        sku: p.id,
+        image: new URL(p.image, Astro.site || Astro.url),
+      }
+    : {
+        "@type": !path
+          ? "WebSite"
+          : cat || ["finds", "guides"].includes(path)
+            ? "CollectionPage"
+            : "WebPage",
+      };
+---
+
+<Layout
+  title={
+    !path
+      ? "Everyday Amazon Finds for Canada and the US"
+      : p
+        ? title + " · " + p.id
+        : title
+  }
+  {description}
+  {path}
+  {schema}
+  image={p?.image || g?.image}
+>
+  {!path && (
+    <div class="hero">
+      <div class="wrap">
+        <div class="copy">
+          <h1>
+            Too good to
+            <br />
+            keep to{" "}
+            <span>
+              yourself.
+              <svg viewBox="0 0 300 20" aria-hidden="true">
+                <path
+                  d="M3 16 Q134 -10 295 10 Q302 15 288 14 Q137 6 6 20Z"
+                  fill="#ff6b35"
+                />
+              </svg>
+            </span>
+          </h1>
+          <p>
+            Discover clever Amazon finds that solve everyday problems,
+            handpicked for Canada and the US.
+          </p>
+          <Search />
+          <div class="hint">
+            <Icon name="Hash" size={17} /> Seen it on social? Search by ID, like
+            GIG-001.
+          </div>
+          <a class="browse" href="/finds/">
+            Browse All Finds <Icon name="ArrowRight" size={18} />
+          </a>
+        </div>
+        <div class="photo">
+          <img
+            src="/hero1440.webp"
+            srcset="/hero720.webp 720w, /hero1440.webp 1440w"
+            sizes="(max-width:760px) 100vw, 55vw"
+            width="1440"
+            height="960"
+            fetchpriority="high"
+            alt="Illustration of everyday accessories including a travel mug, headphones and a zip pouch"
+          />
+          <svg class="rays" aria-hidden="true" viewBox="0 0 90 80">
+            <path
+              d="M12 55L44 60M27 15L56 40M70 5L73 29"
+              stroke="#ff6b35"
+              stroke-width="7"
+              stroke-linecap="round"
+            />
+          </svg>
+        </div>
+      </div>
+    </div>
+  )}
+  <div class="wrap">
+    {path && !p && !g && <h1>{title}</h1>}
+    {!path && active.length > 0 && (
+      <section>
+        <div class="row">
+          <h2>Browse by category</h2>
+          <a href="/finds/">
+            All finds <Icon name="ArrowRight" />
+          </a>
+        </div>
+        <div class="categories">
+          {active.map(([k, v]) => (
+            <a href={"/category/" + k + "/"}>
+              <i>
+                <Icon name={k} size={31} />
+              </i>
+              {v}
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+    {!path && products.length > 0 && (
+      <p class="notice">
+        {disclosure} <a href="/disclosure/">Learn more</a>
+      </p>
+    )}
+    {!path && featured.length > 0 && (
+      <section>
+        <h2>Featured finds</h2>
+        <Cards items={featured} />
+      </section>
+    )}
+    {!path && recent.length > 0 && (
+      <section>
+        <h2>Recently added</h2>
+        <Cards items={recent} />
+      </section>
+    )}
+    {(path === "finds" || cat || path === "saved") && (
+      <section id="results" data-saved={path === "saved" ? "yes" : "no"}>
+        {path === "saved" && (
+          <noscript>
+            Enable JavaScript to view finds saved in this browser.{" "}
+            <a href="/finds/">Browse All Finds</a>
+          </noscript>
+        )}
+        {path !== "saved" && (
+          <>
+            <Search />
+            <div class="links filters">
+              <a aria-current={!cat ? "page" : undefined} href="/finds/">
+                All
+              </a>
+              {active.map(([k, v]) => (
+                <a
+                  aria-current={cat?.[0] === k ? "page" : undefined}
+                  href={"/category/" + k + "/"}
+                >
+                  {v}
+                </a>
+              ))}
+              <a id="clear" href="/finds/">
+                Clear filters
+              </a>
+            </div>
+          </>
+        )}
+        <div class="row result-bar">
+          <p role="status" id="status"></p>
+          {products.length > 0 && path !== "saved" && (
+            <label>
+              Sort by{" "}
+              <select id="sort">
+                <option value="newest">Newest first</option>
+                <option value="az">Name A–Z</option>
+              </select>
+            </label>
+          )}
+        </div>
+        <Cards
+          initiallyHidden={path === "saved"}
+          items={latest.filter((x) => !cat || cat[0] === x.category)}
+        />
+        <div id="empty" hidden={products.length > 0}>
+          <h2>
+            {path === "saved"
+              ? "No saved finds yet"
+              : products.length
+                ? "No matching finds"
+                : "Our first finds are on the way"}
+          </h2>
+          <p>
+            {path === "saved"
+              ? "Select the heart on a find to keep it in this browser."
+              : products.length
+                ? "Try a shorter keyword or clear your filters."
+                : "We’ll add products once their details and shopping links are verified."}
+          </p>
+          {path === "saved" || products.length ? (
+            <a href="/finds/">Browse All Finds →</a>
+          ) : (
+            <a href="/guides/">Explore shopping guides →</a>
+          )}
+        </div>
+      </section>
+    )}
+    {path === "guides" && !guides.length && (
+      <p>
+        New guides are in preparation. <a href="/finds/">Browse All Finds</a>
+      </p>
+    )}
+    {(!path || path === "guides") && guides.length > 0 && (
+      <section>
+        {!path && (
+          <div class="row">
+            <h2>Shopping guides</h2>
+            <a href="/guides/">
+              View all guides <Icon name="ArrowRight" />
+            </a>
+          </div>
+        )}
+        <div class="grid">
+          {guides.map((a) => (
+            <a href={"/guides/" + a.slug + "/"}>
+              <img src={a.image} alt={a.alt} loading="lazy" />
+              <small>
+                {a.topic} · {readingTime(a)}
+              </small>
+              <h3>{a.title}</h3>
+              <p>{a.description}</p>
+              <p class="notice">
+                Published {a.published} · Updated {a.updated}
+              </p>
+            </a>
+          ))}
+        </div>
+      </section>
+    )}
+    {(!path || path === "about") && (
+      <section class="method">
+        <h2>How we choose finds</h2>
+        <p>
+          We start with an everyday problem. We look at product specifications,
+          explain who might benefit and flag practical drawbacks. A listing
+          doesn’t mean we’ve personally tested the item.
+        </p>
+        <a href="/disclosure/">How affiliate links work →</a>
+      </section>
+    )}
+    {g && (
+      <article class="prose">
+        <a href="/guides/">← Shopping guides</a>
+        <h1>{title}</h1>
+        <p>
+          {g.type} · {readingTime(g)} · {g.author} · Published {g.published} ·
+          Updated {g.updated}
+        </p>
+        <img src={g.image} alt={g.alt} />
+        <p>{g.description}</p>
+        {g.sections.map(([h, t]) => (
+          <>
+            <h2>{h}</h2>
+            <p>{t}</p>
+          </>
+        ))}
+        {g.links
+          .filter((l) => guides.some((a) => a.slug === l.slug))
+          .map((l) => (
+            <a href={"/guides/" + l.slug + "/"}>{l.title}</a>
+          ))}
+      </article>
+    )}
+    {p && <Product p={p} />}
+    {moreGuides.length > 0 && (
+      <section>
+        <h2>Related shopping guides</h2>
+        <div class="links">
+          {moreGuides.map((a) => (
+            <a href={"/guides/" + a.slug + "/"}>{a.title} →</a>
+          ))}
+        </div>
+      </section>
+    )}
+    {related.length > 0 && (
+      <section>
+        <h2>Related finds</h2>
+        <Cards items={related} />
+      </section>
+    )}
+    <Info {path} />
+  </div>
+</Layout>
