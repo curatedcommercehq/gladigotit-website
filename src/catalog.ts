@@ -26,8 +26,13 @@ const product = base
     suitable: field,
     unsuitable: field,
     keywords: list,
-    image: media,
+    image: media.refine(
+      (path) => !/^\/(hero|guide)/i.test(path),
+      "Use an approved product-specific image",
+    ),
     license: field,
+    provenance: field,
+    specifications: z.record(field, field).optional(),
     alt: field,
     featured: z.boolean(),
     added: z.iso.date(),
@@ -111,3 +116,11 @@ export const paths = [
   ...products.map((p) => "finds/" + p.slug),
   ...guides.map((g) => "guides/" + g.slug),
 ];
+export const readingTime = (g: (typeof guides)[number]) =>
+  Math.max(
+    1,
+    Math.ceil(g.sections.flat().join(" ").trim().split(/\s+/).length / 200),
+  ) + " min read";
+export const latest = [...products].sort((a, b) =>
+  b.added.localeCompare(a.added),
+);

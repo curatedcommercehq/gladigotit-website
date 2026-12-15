@@ -39,3 +39,56 @@ for (const row of rows)
     row.status === "published",
   );
 console.log(files.length + " static pages checked");
+
+// Only exercise the parser in memory. Never request or publish a test URL.
+import { matches } from "../src/search.ts";
+import { tags } from "../src/affiliate.ts";
+const token = "0".repeat(10);
+for (const [market, host, tag] of [
+  ["CA", "amazon.ca", tags.CA],
+  ["US", "www.amazon.com", tags.US.website],
+]) {
+  const raw = "https://" + host + "/dp/" + token + "?tag=" + tag;
+  assert(approved(market, token, raw));
+  for (const invalid of [
+    raw + "#fragment",
+    raw + "&other=1",
+    raw.replace(host, host + ".invalid"),
+    raw.replace("https", "http"),
+    raw.replace(tag, "wrong"),
+    raw.replace(token, "1".repeat(10)),
+  ])
+    assert(!approved(market, token, invalid));
+}
+for (const key of ["instagram", "tiktok", "pinterest"]) {
+  const raw = "https://amazon.com/dp/" + token + "?tag=" + tags.US[key];
+  assert(approved("US", token, raw, key));
+  assert(!approved("US", token, raw));
+}
+for (const q of [
+  "GIG-007",
+  "gig-007",
+  "GIG007",
+  "007",
+  "Packing cubes",
+  "pack",
+  "travel",
+  "  GIG-007  ",
+])
+  assert(matches("GIG-007 Packing cubes Travel", q, "GIG-007"));
+assert(!matches("GIG-007 Packing cubes Travel", "GIG-999", "GIG-007"));
+assert(!matches("GIG-0070 keyword GIG-007", "007", "GIG-0070"));
+assert(
+  !files.some(
+    (f) =>
+      read("dist/" + f).includes("data-preview=") ||
+      read("dist/" + f).includes("/src/fixtures/"),
+  ),
+);
+if (!rows.some((row) => row.status === "published")) {
+  assert(
+    !files.some((f) => f.startsWith("category/") || /^finds\/.+\//.test(f)),
+  );
+  assert(!read("dist/index.html").includes("Recently added"));
+}
+console.log("Search, marketplace validation and production isolation passed");

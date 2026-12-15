@@ -1,15 +1,9 @@
 ---
 import "./style.css";
 import Icon from "./Icon.astro";
-import { active, demo } from "./catalog";
+import { active, demo, products } from "./catalog";
 import { disclosure, socials } from "./affiliate";
-const {
-  title,
-  description,
-  image = "/hero1440.webp",
-  schema,
-  path,
-} = Astro.props;
+const { title, description, image = "/share.png", schema, path } = Astro.props;
 const canonical = Astro.site
   ? new URL(Astro.url.pathname, Astro.site)
   : undefined;
@@ -27,7 +21,7 @@ const nav = [
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title>{title} | Glad I Got It</title>
     <meta name="description" content={description} />
-    <link rel="icon" href="/logo.svg" />
+    <link rel="icon" href="/favicon.png" />
     {canonical && <link rel="canonical" href={canonical} />}
     {(demo ||
       !canonical ||
@@ -58,14 +52,15 @@ const nav = [
       }).replaceAll("<", "\\u003c")}
     />
   </head>
-  <body>
+  <body data-published={products.map((p) => p.id).join(",")}>
+    <div role="status" id="notice"></div>
     <a class="skip" href="#main">
       Skip to content
     </a>
     <header>
       <div class="wrap bar">
         <a class="brand" href="/">
-          <img width="47" height="44" src="/logo.svg" alt="" />
+          <img width="48" height="48" src="/brand.png" alt="" />
           Glad I Got It
         </a>
         <button

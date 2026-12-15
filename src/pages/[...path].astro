@@ -1,4 +1,6 @@
 ---
+import Product from "../Product.astro";
+import home from "../home.json";
 import Info from "../Info.astro";
 import Layout from "../Layout.astro";
 import Search from "../Search.astro";
@@ -10,8 +12,8 @@ import {
   guides,
   products,
   active,
-  label,
-  demo,
+  latest,
+  readingTime,
 } from "../catalog";
 import { disclosure } from "../affiliate";
 export function getStaticPaths() {
@@ -31,9 +33,17 @@ const description =
   (path ? title + " at Glad I Got It. " : "") +
     "Discover practical everyday finds and shopping advice for Canada and the US.";
 const featured = products.filter((p) => p.featured).slice(0, 3);
+const recent = latest
+  .filter((x) => !featured.includes(x))
+  .slice(0, home.recentLimit);
+const matches = (a: (typeof guides)[number], x: (typeof products)[number]) =>
+  a.related.includes(x.id) || a.topic.toLowerCase() === x.category;
+const moreGuides = guides
+  .filter((a) => (p ? matches(a, p) : g && a !== g))
+  .slice(0, 3);
 const related = products
   .filter((x) =>
-    p ? x !== p && p.category === x.category : g?.related.includes(x.id),
+    p ? x !== p && p.category === x.category : g && matches(g, x),
   )
   .slice(0, 3);
 const schema = g
@@ -100,6 +110,9 @@ const schema = g
             <Icon name="Hash" size={17} /> Seen it on social? Search by ID, like
             GIG-001.
           </div>
+          <a class="browse" href="/finds/">
+            Browse All Finds <Icon name="ArrowRight" size={18} />
+          </a>
         </div>
         <div class="photo">
           <img
@@ -145,14 +158,31 @@ const schema = g
         </div>
       </section>
     )}
+    {!path && products.length > 0 && (
+      <p class="notice">
+        {disclosure} <a href="/disclosure/">Learn more</a>
+      </p>
+    )}
     {!path && featured.length > 0 && (
       <section>
         <h2>Featured finds</h2>
         <Cards items={featured} />
       </section>
     )}
+    {!path && recent.length > 0 && (
+      <section>
+        <h2>Recently added</h2>
+        <Cards items={recent} />
+      </section>
+    )}
     {(path === "finds" || cat || path === "saved") && (
       <section id="results" data-saved={path === "saved" ? "yes" : "no"}>
+        {path === "saved" && (
+          <noscript>
+            Enable JavaScript to view finds saved in this browser.{" "}
+            <a href="/finds/">Browse All Finds</a>
+          </noscript>
+        )}
         {path !== "saved" && (
           <>
             <Search />
@@ -174,8 +204,22 @@ const schema = g
             </div>
           </>
         )}
-        <p role="status" id="status"></p>
-        <Cards items={products.filter((x) => !cat || cat[0] === x.category)} />
+        <div class="row result-bar">
+          <p role="status" id="status"></p>
+          {products.length > 0 && path !== "saved" && (
+            <label>
+              Sort by{" "}
+              <select id="sort">
+                <option value="newest">Newest first</option>
+                <option value="az">Name A–Z</option>
+              </select>
+            </label>
+          )}
+        </div>
+        <Cards
+          initiallyHidden={path === "saved"}
+          items={latest.filter((x) => !cat || cat[0] === x.category)}
+        />
         <div id="empty" hidden={products.length > 0}>
           <h2>
             {path === "saved"
@@ -191,11 +235,20 @@ const schema = g
                 ? "Try a shorter keyword or clear your filters."
                 : "We’ll add products once their details and shopping links are verified."}
           </p>
-          <a href="/guides/">Explore shopping guides →</a>
+          {path === "saved" || products.length ? (
+            <a href="/finds/">Browse All Finds →</a>
+          ) : (
+            <a href="/guides/">Explore shopping guides →</a>
+          )}
         </div>
       </section>
     )}
-    {(!path || path === "guides") && (
+    {path === "guides" && !guides.length && (
+      <p>
+        New guides are in preparation. <a href="/finds/">Browse All Finds</a>
+      </p>
+    )}
+    {(!path || path === "guides") && guides.length > 0 && (
       <section>
         {!path && (
           <div class="row">
@@ -209,8 +262,14 @@ const schema = g
           {guides.map((a) => (
             <a href={"/guides/" + a.slug + "/"}>
               <img src={a.image} alt={a.alt} loading="lazy" />
-              <small>{a.topic}</small>
+              <small>
+                {a.topic} · {readingTime(a)}
+              </small>
               <h3>{a.title}</h3>
+              <p>{a.description}</p>
+              <p class="notice">
+                Published {a.published} · Updated {a.updated}
+              </p>
             </a>
           ))}
         </div>
@@ -232,7 +291,8 @@ const schema = g
         <a href="/guides/">← Shopping guides</a>
         <h1>{title}</h1>
         <p>
-          {g.type} · {g.author} · Published {g.published} · Updated {g.updated}
+          {g.type} · {readingTime(g)} · {g.author} · Published {g.published} ·
+          Updated {g.updated}
         </p>
         <img src={g.image} alt={g.alt} />
         <p>{g.description}</p>
@@ -249,65 +309,16 @@ const schema = g
           ))}
       </article>
     )}
-    {p && (
-      <article class="detail">
-        <img src={p.image} alt={p.alt} />
-        <div>
-          <a href={"/category/" + p.category + "/"}>{label(p.category)}</a> ·{" "}
-          {p.id}
-          {demo && " · Development preview"}
-          <h1>{title}</h1>
-          <p>{p.description}</p>
-          <button class="pill" aria-pressed="false" data-save={p.id}>
-            <Icon name="Heart" /> Save find
-          </button>
-          <h2>The problem</h2>
-          <p>{p.problem}</p>
-          {(
-            [
-              ["Benefits", p.benefits],
-              ["Limitations", p.limitations],
-            ] as const
-          ).map(([h, items]) => (
-            <>
-              <h2>{h}</h2>
-              <ul>
-                {items.map((t) => (
-                  <li>{t}</li>
-                ))}
-              </ul>
-            </>
+    {p && <Product p={p} />}
+    {moreGuides.length > 0 && (
+      <section>
+        <h2>Related shopping guides</h2>
+        <div class="links">
+          {moreGuides.map((a) => (
+            <a href={"/guides/" + a.slug + "/"}>{a.title} →</a>
           ))}
-          <p>
-            Best for {p.suitable}. Less suitable for {p.unsuitable}.
-          </p>
-          <p>
-            {disclosure} <a href="/disclosure/">Learn more</a>
-          </p>
-          <div class="links">
-            {(["CA", "US"] as const).map((m) =>
-              p[m] ? (
-                <a
-                  class="pill"
-                  href={p[m].url}
-                  data-shop={m}
-                  data-id={p.id}
-                  data-group={p.category}
-                  data-campaigns={JSON.stringify(
-                    m === "US" ? p.US?.campaigns || {} : {},
-                  )}
-                  rel="sponsored nofollow noopener noreferrer"
-                  target="_blank"
-                >
-                  Amazon.{m === "CA" ? "ca" : "com"} ↗
-                </a>
-              ) : (
-                <span>No {m} link supplied</span>
-              ),
-            )}
-          </div>
         </div>
-      </article>
+      </section>
     )}
     {related.length > 0 && (
       <section>

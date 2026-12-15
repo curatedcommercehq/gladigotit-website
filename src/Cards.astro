@@ -4,13 +4,17 @@ import { label, demo } from "./catalog";
 import Icon from "./Icon.astro";
 interface Props {
   items: Product[];
+  initiallyHidden?: boolean;
 }
 ---
 
-<div class="grid">
+<div class="grid products">
   {Astro.props.items.map((p) => (
     <article
+      hidden={Astro.props.initiallyHidden}
       data-item={p.id}
+      data-name={p.name}
+      data-added={p.added}
       data-category={p.category}
       data-text={[
         p.id,
@@ -25,12 +29,15 @@ interface Props {
       <a href={"/finds/" + p.slug + "/"}>
         <img loading="lazy" src={p.image} alt={p.alt} />
         <small>
-          {demo ? "Development · " : ""}
-          {label(p.category)} · {p.id}
+          {demo && !p.CA && !p.US ? "Illustration · " : ""}
+          {label(p.category)}
         </small>
         <h3>{p.name}</h3>
       </a>
       <p>{p.short}</p>
+      <button class="copy-id" data-copy={p.id} aria-label={"Copy ID " + p.id}>
+        {p.id} <Icon name="Copy" size={14} />
+      </button>
       <button
         class="save"
         aria-label={"Save " + p.name}

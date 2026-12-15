@@ -32,25 +32,38 @@ export const fixtures = [
     "Sort clothes by outfit",
     "Catch stray kibble",
   ][i],
-  description: "A fictional example for checking catalogue layouts.",
-  problem: "Limited space",
-  benefits: ["Compact format"],
-  limitations: ["Limited capacity"],
-  suitable: "Small spaces",
-  unsuitable: "Large households",
+  description:
+    i === 6
+      ? "Group clothes by day so you can unpack one outfit at a time."
+      : "A fictional example for checking catalogue layouts.",
+  problem:
+    i === 6
+      ? "Finding one shirt can mean unpacking your whole suitcase."
+      : "Limited space",
+  benefits:
+    i === 6
+      ? ["Separate outfits in one suitcase", "Keep small items together"]
+      : ["Compact format"],
+  limitations:
+    i === 6
+      ? ["Rigid corners can leave gaps around wheel housings"]
+      : ["Limited capacity"],
+  suitable: i === 6 ? "Multi-stop trips" : "Small spaces",
+  unsuitable: i === 6 ? "Bulky coats" : "Large households",
   keywords: ["compact", "demo"],
-  image: i === 1 ? "/guide0.webp" : i === 6 ? "/guide1.webp" : "/hero720.webp",
-  alt:
+  image:
     i === 1
-      ? "Kitchen drawer"
+      ? "/guide0.webp"
       : i === 6
-        ? "Open suitcase"
-        : "Illustrative group of accessories",
+        ? "/guide1.webp"
+        : "/src/fixtures/" + [0, null, 1, 2, 3, 4, null, 5][i] + ".webp",
+  alt: "Illustration of " + name.toLowerCase(),
   license: "",
+  provenance: "Development illustration",
   CA: null,
   US: null,
   featured: [1, 5, 6].includes(i),
   status: "published" as const,
-  added: "2026-01-01",
-  verified: "2026-01-01",
+  added: "2026-01-0" + (i + 1),
+  verified: "2026-01-09",
 }));
