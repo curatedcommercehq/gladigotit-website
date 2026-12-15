@@ -1,0 +1,44 @@
+---
+import type { Product } from "./catalog";
+import { label, demo } from "./catalog";
+import Icon from "./Icon.astro";
+interface Props {
+  items: Product[];
+}
+---
+
+<div class="grid">
+  {Astro.props.items.map((p) => (
+    <article
+      data-item={p.id}
+      data-category={p.category}
+      data-text={[
+        p.id,
+        p.name,
+        label(p.category),
+        p.short,
+        p.description,
+        p.problem,
+        ...p.keywords,
+      ].join(" ")}
+    >
+      <a href={"/finds/" + p.slug + "/"}>
+        <img loading="lazy" src={p.image} alt={p.alt} />
+        <small>
+          {demo ? "Development · " : ""}
+          {label(p.category)} · {p.id}
+        </small>
+        <h3>{p.name}</h3>
+      </a>
+      <p>{p.short}</p>
+      <button
+        class="save"
+        aria-label={"Save " + p.name}
+        aria-pressed="false"
+        data-save={p.id}
+      >
+        <Icon name="Heart" />
+      </button>
+    </article>
+  ))}
+</div>

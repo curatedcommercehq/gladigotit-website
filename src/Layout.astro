@@ -1,0 +1,150 @@
+---
+import "./style.css";
+import Icon from "./Icon.astro";
+import { active, demo } from "./catalog";
+import { disclosure, socials } from "./affiliate";
+const {
+  title,
+  description,
+  image = "/hero1440.webp",
+  schema,
+  path,
+} = Astro.props;
+const canonical = Astro.site
+  ? new URL(Astro.url.pathname, Astro.site)
+  : undefined;
+const nav = [
+  ["finds", "All Finds"],
+  ["guides", "Shopping Guides"],
+  ["about", "About"],
+];
+---
+
+<!doctype html>
+<html lang="en-CA">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{title} | Glad I Got It</title>
+    <meta name="description" content={description} />
+    <link rel="icon" href="/logo.svg" />
+    {canonical && <link rel="canonical" href={canonical} />}
+    {(demo ||
+      !canonical ||
+      ["404", "saved", "privacy", "terms", "disclosure"].includes(path)) && (
+      <meta name="robots" content="noindex, nofollow" />
+    )}
+    <meta property="og:title" content={title + " | Glad I Got It"} />
+    <meta property="og:description" content={description} />
+    <meta
+      property="og:type"
+      content={schema["@type"] === "Article" ? "article" : "website"}
+    />
+    <meta
+      property="og:image"
+      content={new URL(image, Astro.site || Astro.url)}
+    />
+    <meta property="og:url" content={canonical || Astro.url} />
+    <meta name="twitter:card" content="summary_large_image" />
+    <script
+      is:inline
+      type="application/ld+json"
+      set:html={JSON.stringify({
+        "@context": "https://schema.org",
+        url: canonical,
+        name: title,
+        description,
+        ...schema,
+      }).replaceAll("<", "\\u003c")}
+    />
+  </head>
+  <body>
+    <a class="skip" href="#main">
+      Skip to content
+    </a>
+    <header>
+      <div class="wrap bar">
+        <a class="brand" href="/">
+          <img width="47" height="44" src="/logo.svg" alt="" />
+          Glad I Got It
+        </a>
+        <button
+          id="toggle"
+          aria-label="Navigation"
+          aria-controls="nav"
+          aria-expanded="false"
+        >
+          <Icon name="Menu" />
+        </button>
+        <nav id="nav" aria-label="Main">
+          <a href="/" aria-current={!path ? "page" : undefined}>
+            Home
+          </a>
+          {nav.map(([slug, name], i) => (
+            <>
+              <a
+                href={"/" + slug + "/"}
+                aria-current={path === slug ? "page" : undefined}
+              >
+                {name}
+              </a>
+              {!i && active.length > 0 && (
+                <details>
+                  <summary>
+                    Categories <Icon name="ChevronDown" size={16} />
+                  </summary>
+                  <div>
+                    {active.map(([k, v]) => (
+                      <a href={"/category/" + k + "/"}>{v}</a>
+                    ))}
+                  </div>
+                </details>
+              )}
+            </>
+          ))}
+        </nav>
+        <a class="saved" href="/saved/" aria-label="Saved finds">
+          <Icon name="Heart" />
+          <span>Saved</span>
+          <b id="count"></b>
+        </a>
+      </div>
+    </header>
+    <main id="main">
+      <slot />
+    </main>
+    <footer>
+      <div class="wrap">
+        <div class="bar">
+          <div>
+            <strong>Glad I Got It</strong>
+            <br />
+            Too good to keep to yourself.
+          </div>
+          <div class="links">
+            {nav.map(([slug, name]) => (
+              <a href={"/" + slug + "/"}>{name}</a>
+            ))}
+            <a href="/contact/">Contact</a>
+            {Object.entries(socials)
+              .filter(([k, v]) => v.startsWith("https://www." + k + ".com/"))
+              .map(([k, v]) => (
+                <a href={v} rel="noopener noreferrer">
+                  {k}
+                </a>
+              ))}
+          </div>
+        </div>
+        <hr />
+        <p>{disclosure}</p>
+        <div class="links">
+          <a href="/disclosure/">Affiliate Disclosure</a>
+          <a href="/privacy/">Privacy Policy</a>
+          <a href="/terms/">Terms of Use</a>
+        </div>
+        {demo && <p>Development preview · Example catalogue only</p>}
+      </div>
+    </footer>
+    <script src="./client.ts"></script>
+  </body>
+</html>

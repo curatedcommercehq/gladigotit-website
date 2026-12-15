@@ -1,0 +1,65 @@
+---
+const { path } = Astro.props;
+import { disclosure } from "./affiliate";
+---
+
+<div class="prose">
+  {["privacy", "terms", "disclosure"].includes(path) && (
+    <strong>Draft for owner review before publication</strong>
+  )}
+  {path === "contact" && (
+    <p>
+      Have a question or spotted an incorrect link? Email{" "}
+      <a href="mailto:gladigotit5@gmail.com">gladigotit5@gmail.com</a> and
+      include the find ID if you have it. For orders or returns, contact Amazon
+      directly.
+    </p>
+  )}
+  {path === "disclosure" && (
+    <>
+      <p>{disclosure}</p>
+      <p>
+        When you follow a shopping link and buy something, we may earn a
+        commission at no extra cost to you. You choose the marketplace and
+        complete your purchase on Amazon. Amazon does not sponsor or endorse
+        this site.
+      </p>
+    </>
+  )}
+  {path === "terms" && (
+    <p>
+      Our guides and finds are general information. Check the current
+      specifications, safety instructions, price and seller terms on Amazon
+      before ordering. We do not sell, ship or handle returns. Nothing here
+      limits your statutory rights. <a href="/contact/">Contact us</a> with
+      corrections.
+    </p>
+  )}
+  {path === "privacy" && (
+    <>
+      <p>
+        Cloudflare delivers the site and may process request details including
+        IP addresses, search URLs and device information for delivery and
+        security. Avoid entering personal details in search.
+      </p>
+      <p>
+        Saved find IDs stay in local storage until removed or you clear site
+        data. We keep a recognized campaign source in session storage for this
+        tab to select affiliate links. Our code sets no cookies and sends no
+        analytics events to a server. Amazon may use its own cookies and
+        tracking when you visit.
+      </p>
+      <p>
+        If you email us, we receive your address and message through Gmail to
+        answer your request. <a href="/contact/">Contact us</a> to request
+        access or deletion.
+      </p>
+    </>
+  )}
+  {path === "404" && (
+    <p>
+      That link doesn’t lead to a find. <a href="/">Return home</a> or{" "}
+      <a href="/finds/">search all finds</a>.
+    </p>
+  )}
+</div>
