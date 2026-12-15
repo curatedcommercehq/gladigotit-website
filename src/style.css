@@ -138,8 +138,13 @@ nav {
   order: 3;
   padding: 10px 0 10px 10px;
 }
-#toggle[aria-expanded="true"] + nav {
-  display: grid;
+@media (width < 1000px) {
+  #toggle[aria-expanded="true"] + nav {
+    display: grid;
+    max-height: calc(100dvh - 75px);
+    overflow-y: auto;
+    scroll-padding-block: 10px;
+  }
 }
 .saved {
   margin-left: auto;

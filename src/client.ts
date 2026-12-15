@@ -1,19 +1,45 @@
 import { sources } from "./affiliate";
 const toggle = document.querySelector<HTMLButtonElement>("#toggle")!;
-const details = document.querySelector("details");
-toggle.onclick = () =>
-  toggle.setAttribute(
-    "aria-expanded",
-    String(toggle.getAttribute("aria-expanded") !== "true"),
-  );
+const nav = document.querySelector<HTMLElement>("#nav")!;
+const details = nav.querySelector("details");
+const isOpen = () => toggle.getAttribute("aria-expanded") === "true";
+
+function closeMenu(restoreFocus = false) {
+  toggle.setAttribute("aria-expanded", "false");
+  if (details) details.open = false;
+  if (restoreFocus) toggle.focus();
+}
+
+toggle.onclick = () => {
+  if (isOpen()) closeMenu(true);
+  else toggle.setAttribute("aria-expanded", "true");
+};
+
+// Preserve the browser's Tab destination when leaving this disclosure.
+document.addEventListener("focusin", ({ target }) => {
+  if (
+    isOpen() &&
+    target instanceof Node &&
+    target !== toggle &&
+    !nav.contains(target)
+  ) {
+    closeMenu();
+  }
+});
+
+window
+  .matchMedia("(min-width: 1000px)")
+  .addEventListener("change", ({ matches }) => {
+    if (matches && isOpen()) closeMenu();
+  });
+
 document.addEventListener("keydown", (e) => {
   if (e.key === "Escape") {
     if (details?.open) {
       details.open = false;
       details.querySelector("summary")?.focus();
-    } else if (toggle.getAttribute("aria-expanded") === "true") {
-      toggle.click();
-      toggle.focus();
+    } else if (isOpen()) {
+      closeMenu(true);
     }
   }
 });
